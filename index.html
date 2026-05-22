@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCTA Heart Rate Optimization Assistant</title>
+    <!-- Tailwind CSS for modern, clean styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden-step { display: none; }
+        @media print {
+            body { background: white; color: black; }
+            .no-print { display: none; }
+            .print-card { border: 1px solid #d1d5db; box-shadow: none; margin: 0; padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-teal-700 text-white shadow-md no-print">
+        <div class="max-w-4xl mx-auto px-4 py-5 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <svg class="w-8 h-8 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                </svg>
+                <h1 class="text-xl font-bold tracking-tight">CCTA Prep Assistant</h1>
+            </div>
+            <span class="text-xs bg-teal-800 text-teal-100 px-2.5 py-1 rounded-full font-medium">Patient Portal</span>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-2xl w-full mx-auto px-4 py-8">
+        
+        <!-- INTRO & APPOINTMENT DATE STEP -->
+        <div id="step-1" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 space-y-6">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-slate-900">Welcome to Your Scan Preparation Portal</h2>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    This tool will help guide you through the heart rate optimization protocol prescribed by your cardiologist to ensure clear, high-quality images during your upcoming **Coronary CT Angiography (CCTA)**.
+                </p>
+            </div>
+            
+            <hr class="border-slate-100" />
+
+            <div class="space-y-4">
+                <label for="scan-date" class="block text-sm font-semibold text-slate-700">When is your scheduled Coronary CT Angiography?</label>
+                <input type="date" id="scan-date" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition text-slate-900 font-medium">
+                <p id="date-error" class="text-red-600 text-xs font-medium hidden">Please select a valid future date.</p>
+            </div>
+
+            <button onclick="validateAndGoToStep2()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3.5 px-4 rounded-xl transition shadow-sm hover:shadow flex items-center justify-center space-x-2">
+                <span>Begin Safety Screening</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </button>
+        </div>
+
+        <!-- CONTRAINDICATIONS / SAFETY SCREENING STEP -->
+        <div id="step-2" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 space-y-6 hidden-step">
+            <div class="flex items-start space-x-3 bg-amber-50 border border-amber-100 rounded-xl p-4">
+                <svg class="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                <div class="text-xs text-amber-800 leading-relaxed">
+                    <strong class="font-semibold block mb-0.5">Critical Medical Safety Check</strong>
+                    The preparation protocol uses medications to lower your heart rate. We must ensure these medications are safe for you.
+                </div>
+            </div>
+
+            <h3 class="text-lg font-bold text-slate-900">Do any of the following apply to you?</h3>
+            
+            <div class="space-y-3">
+                <label class="flex items-start p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                    <input type="checkbox" id="contra-asthma" class="mt-1 w-4 h-4 text-teal-600 border-slate-300 rounded focus:ring-teal-500">
+                    <span class="ml-3 text-sm text-slate-700 font-medium">History of severe asthma, frequent bronchospasms, or severe COPD dependent on rescue inhalers.</span>
+                </label>
+                <label class="flex items-start p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                    <input type="checkbox" id="contra-heartblock" class="mt-1 w-4 h-4 text-teal-600 border-slate-300 rounded focus:ring-teal-500">
+                    <span class="ml-3 text-sm text-slate-700 font-medium">Diagnosed with high-grade heart blocks (2nd or 3rd-degree AV block) or a permanent pacemaker.</span>
+                </label>
+                <label class="flex items-start p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                    <input type="checkbox" id="contra-hf" class="mt-1 w-4 h-4 text-teal-600 border-slate-300 rounded focus:ring-teal-500">
+                    <span class="ml-3 text-sm text-slate-700 font-medium">Currently experiencing acutely decompensated or severe worsening heart failure symptoms (severe swelling, shortness of breath at rest).</span>
+                </label>
+            </div>
+
+            <div class="flex space-x-3 pt-2">
+                <button onclick="goToStep(1)" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-xl transition">Back</button>
+                <button onclick="processSafetyCheck()" class="w-2/3 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-4 rounded-xl transition shadow-sm hover:shadow">Continue</button>
+            </div>
+        </div>
+
+        <!-- VITALS MEASUREMENT INPUT STEP -->
+        <div id="step-3" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 space-y-6 hidden-step">
+            <div class="space-y-1">
+                <h3 class="text-xl font-bold text-slate-900">Enter Your Current Vitals</h3>
+                <p class="text-slate-500 text-xs">Sit quietly for 5 minutes before checking your vitals using your home automated machine.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label for="vital-hr" class="block text-sm font-semibold text-slate-700">Resting Heart Rate (bpm)</label>
+                    <div class="relative">
+                        <input type="number" id="vital-hr" placeholder="e.g., 72" class="w-full pl-4 pr-12 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition text-slate-900 font-medium">
+                        <span class="absolute right-4 top-3.5 text-xs text-slate-400 font-medium">bpm</span>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label for="vital-sbp" class="block text-sm font-semibold text-slate-700">Systolic Blood Pressure (Top Number)</label>
+                    <div class="relative">
+                        <input type="number" id="vital-sbp" placeholder="e.g., 120" class="w-full pl-4 pr-16 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition text-slate-900 font-medium">
+                        <span class="absolute right-4 top-3.5 text-xs text-slate-400 font-medium">mmHg</span>
+                    </div>
+                </div>
+            </div>
+            <p id="vitals-error" class="text-red-600 text-xs font-medium hidden">Please input realistic numerical values for your heart rate and blood pressure.</p>
+
+            <div class="flex space-x-3 pt-2">
+                <button onclick="goToStep(2)" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-xl transition">Back</button>
+                <button onclick="calculateProtocol()" class="w-2/3 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-4 rounded-xl transition shadow-sm hover:shadow">Generate My Prep Guide</button>
+            </div>
+        </div>
+
+        <!-- BANNED / CONTRAINDICATION TERMINAL BLOCK -->
+        <div id="block-contraindication" class="bg-white rounded-2xl shadow-sm border border-red-200 p-6 md:p-8 space-y-6 hidden-step">
+            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <div class="text-center space-y-2">
+                <h3 class="text-xl font-bold text-red-900">Safety Flag Triggered</h3>
+                <p class="text-slate-600 text-sm max-w-md mx-auto leading-relaxed">
+                    Based on your medical history selection, a standard pre-medication beta-blocker protocol cannot be automatically managed at home. 
+                </p>
+            </div>
+            <div class="bg-red-50 text-red-900 border border-red-100 p-4 rounded-xl text-xs space-y-1 font-medium">
+                <span class="block font-bold">What you need to do next:</span>
+                <p>Do not start or alter any beta-blocker medications without direct supervision. Contact your prescribing cardiology team immediately to let them know so they can coordinate an alternative on-table heart rate management plan (such as alternative non-dihydropyridine calcium channels or tailored clinical protocols).</p>
+            </div>
+            <button onclick="location.reload()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-4 rounded-xl transition">Restart Portal</button>
+        </div>
+
+        <!-- HYPOTENSION / BRADYCARDIA VITAL SAFETY BLOCK -->
+        <div id="block-vitals-unsafe" class="bg-white rounded-2xl shadow-sm border border-red-200 p-6 md:p-8 space-y-6 hidden-step">
+            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+            </div>
+            <div class="text-center space-y-2">
+                <h3 class="text-xl font-bold text-red-900">Vitals Do Not Match Safe Thresholds</h3>
+                <p class="text-slate-600 text-sm max-w-md mx-auto leading-relaxed" id="vitals-unsafe-text">
+                    Your vitals indicate that your baseline levels are too low to safely initiate pre-treatment medication at home.
+                </p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl text-xs space-y-2 text-slate-700">
+                <span class="block font-bold text-slate-900">Next Recommended Action Steps:</span>
+                <ul class="list-disc pl-4 space-y-1">
+                    <li><strong>Do NOT start or take any additional pre-treatment tablets at home</strong> for this scan at these parameters.</li>
+                    <li>Bring these accurate heart rate and blood pressure measurements directly to the attention of the clinical scanning staff when you arrive.</li>
+                    <li>The medical team can safely evaluate you on-table for specialized, low-dose retrospective fine-tuning protocols if appropriate.</li>
+                </ul>
+            </div>
+            <button onclick="goToStep(3)" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-xl transition">Re-enter Vitals</button>
+        </div>
+
+        <!-- DYNAMIC RESULTS / PREPARATION GUIDE OUTPUT -->
+        <div id="step-results" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 space-y-6 hidden-step print-card">
+            
+            <!-- Result Summary Header -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-100 gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Your Custom CCTA Preparation Guide</h2>
+                    <p class="text-xs text-slate-500 mt-1" id="display-timeframe">Calculated Plan Summary</p>
+                </div>
+                <button onclick="window.print()" class="no-print bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs py-2 px-4 rounded-lg transition flex items-center space-x-1.5 self-start md:self-auto">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>Print Instructions</span>
+                </button>
+            </div>
+
+            <!-- Protocol Badge Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 text-center">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">Medication Regimen</span>
+                    <span class="block text-base font-bold text-teal-800 mt-0.5" id="res-medication">-</span>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 text-center">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">Timing Protocol</span>
+                    <span class="block text-base font-bold text-slate-800 mt-0.5" id="res-timing">-</span>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 text-center">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">Scan-Day Strategy</span>
+                    <span class="block text-base font-bold text-indigo-800 mt-0.5" id="res-scanday">-</span>
+                </div>
+            </div>
+
+            <!-- Core Timeline Step Sections -->
+            <div class="space-y-4 pt-2">
+                <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide border-l-4 border-teal-600 pl-2">Step-by-Step Chronological Timeline</h3>
+                
+                <div class="relative pl-6 border-l border-slate-200 ml-3 space-y-6">
+                    <!-- Home Phase -->
+                    <div class="relative">
+                        <div class="absolute -left-[30px] top-0.5 w-4 h-4 rounded-full bg-teal-600 border-4 border-white shadow-sm"></div>
+                        <h4 class="text-sm font-bold text-slate-900" id="timeline-title-home">Home Dosing Protocol</h4>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed" id="timeline-desc-home">-</p>
+                    </div>
+                    
+                    <!-- Scan Day Morning -->
+                    <div class="relative">
+                        <div class="absolute -left-[30px] top-0.5 w-4 h-4 rounded-full bg-slate-400 border-4 border-white shadow-sm"></div>
+                        <h4 class="text-sm font-bold text-slate-900">Morning of the Procedure (2 Hours Prior)</h4>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed" id="timeline-desc-morning">-</p>
+                    </div>
+
+                    <!-- Clinical Scan Table Phase -->
+                    <div class="relative">
+                        <div class="absolute -left-[30px] top-0.5 w-4 h-4 rounded-full bg-indigo-600 border-4 border-white shadow-sm"></div>
+                        <h4 class="text-sm font-bold text-slate-900">Upon Arrival & On-Table Management</h4>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed" id="timeline-desc-clinic">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strict Behavioral Parameters block -->
+            <div class="bg-amber-50 border border-amber-100 rounded-xl p-4 space-y-2">
+                <h4 class="text-xs font-bold text-amber-900 flex items-center space-x-1">
+                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <span>Critical Hold & Restriction Parameters</span>
+                </h4>
+                <ul class="list-disc pl-4 text-xs text-amber-800 space-y-1.5 leading-relaxed">
+                    <li><strong>Safety Interruption Threshold:</strong> If you develop lightheadedness, significant dizziness, or if a home check shows your resting <strong>heart rate drops below 50 bpm</strong> or your <strong>systolic blood pressure falls below 100 mmHg</strong>, instantly **HOLD** the medication and call your doctor.</li>
+                    <li><strong>Dietary Restrictions:</strong> Absolutely avoid all forms of caffeine (coffee, energy drinks, tea, soda, chocolate) and nicotine for at least 12 hours before the appointment. Avoid intensive physical workouts right before arriving.</li>
+                </ul>
+            </div>
+
+            <button onclick="location.reload()" class="no-print w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-xl transition">Start Over / New Patient Calculation</button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-100 border-t border-slate-200 py-4 text-center text-xs text-slate-400 no-print">
+        <div class="max-w-4xl mx-auto px-4">
+            Clinical Reference Baseline: Bisoprolol Pre-treatment Strategy vs On-Table Titration Guidelines. For medical tool validation.
+        </div>
+    </footer>
+
+    <!-- Clinical Logic Script -->
+    <script>
+        let selectedScanDate = '';
+
+        function goToStep(stepNumber) {
+            // Hide all potential step divs
+            document.getElementById('step-1').classList.add('hidden-step');
+            document.getElementById('step-2').classList.add('hidden-step');
+            document.getElementById('step-3').classList.add('hidden-step');
+            document.getElementById('block-contraindication').classList.add('hidden-step');
+            document.getElementById('block-vitals-unsafe').classList.add('hidden-step');
+            document.getElementById('step-results').classList.add('hidden-step');
+
+            // Unhide target step
+            document.getElementById('step-' + stepNumber).classList.remove('hidden-step');
+        }
+
+        function validateAndGoToStep2() {
+            const dateInput = document.getElementById('scan-date').value;
+            const errorElement = document.getElementById('date-error');
+            
+            if (!dateInput) {
+                errorElement.classList.remove('hidden');
+                return;
+            }
+
+            const chosenDate = new Date(dateInput);
+            const today = new Date();
+            // Reset hours for clean structural day checks
+            today.setHours(0,0,0,0);
+            chosenDate.setHours(0,0,0,0);
+
+            selectedScanDate = dateInput;
+            errorElement.classList.add('hidden');
+            goToStep(2);
+        }
+
+        function processSafetyCheck() {
+            const hasAsthma = document.getElementById('contra-asthma').checked;
+            const hasHeartblock = document.getElementById('contra-heartblock').checked;
+            const hasHF = document.getElementById('contra-hf').checked;
+
+            if (hasAsthma || hasHeartblock || hasHF) {
+                document.getElementById('step-2').classList.add('hidden-step');
+                document.getElementById('block-contraindication').classList.remove('hidden-step');
+            } else {
+                goToStep(3);
+            }
+        }
+
+        function calculateProtocol() {
+            const hr = parseInt(document.getElementById('vital-hr').value);
+            const sbp = parseInt(document.getElementById('vital-sbp').value);
+            const errorElement = document.getElementById('vitals-error');
+
+            if (isNaN(hr) || isNaN(sbp) || hr <= 30 || hr >= 220 || sbp <= 50 || sbp >= 260) {
+                errorElement.classList.remove('hidden');
+                return;
+            }
+            errorElement.classList.add('hidden');
+
+            // Evaluate Safety Baseline Barriers
+            if (hr < 55 || sbp < 100) {
+                document.getElementById('step-3').classList.add('hidden-step');
+                const unsafeText = document.getElementById('vitals-unsafe-text');
+                if (hr < 55) {
+                    unsafeText.innerHTML = `Your entered baseline heart rate is <strong>${hr} bpm</strong>. Pre-procedural medications cannot be started at home if your resting heart rate is below 55 bpm due to bradycardia risks.`;
+                } else {
+                    unsafeText.innerHTML = `Your entered baseline systolic blood pressure is <strong>${sbp} mmHg</strong>. Heart rate optimization medications cannot be initiated at home if your systolic blood pressure is below 100 mmHg due to hypotension safety parameters.`;
+                }
+                document.getElementById('block-vitals-unsafe').classList.remove('hidden-step');
+                return;
+            }
+
+            // Calculate precise days remaining to contextualize timeline
+            const targetDate = new Date(selectedScanDate);
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            targetDate.setHours(0,0,0,0);
+            const differenceInTime = targetDate.getTime() - today.getTime();
+            const daysRemaining = Math.ceil(differenceInTime / (1000 * 3600 * 24));
+
+            // Set up string display variable containers
+            let medBadge = '';
+            let timingBadge = '';
+            let scandayBadge = 'IV Metoprolol Rescue';
+            let homeTimelineDesc = '';
+            let morningTimelineDesc = '';
+            let clinicalTimelineDesc = '';
+
+            // Triage logic mapping based on clinical baseline variables
+            if (hr <= 60) {
+                // Optimal Heart rate threshold already achieved
+                medBadge = "No Pre-Medication Required";
+                timingBadge = "Scan-Day Observation Only";
+                homeTimelineDesc = "Your resting heart rate is already within the ideal optimal zone (at or below 60 beats per minute). No proactive home tablets are needed to start prior to the procedure.";
+                morningTimelineDesc = "Take your routine daily prescribed home medications as normal (unless told otherwise by your doctor) with a small sip of water. Arrive resting and relaxed.";
+                clinicalTimelineDesc = "The technical scanning team will verify your vitals on arrival. Since your baseline is optimal, you will likely bypass any active on-table medication titration and go straight to low-dose prospective ECG-gated imaging.";
+            } 
+            else if (sbp >= 100 && sbp <= 109) {
+                // Borderline Blood pressure threshold buffer - Route to safe on-table monitoring instead of home care
+                medBadge = "Hold Home Pre-Treatment";
+                timingBadge = "On-Table IV Stratification";
+                homeTimelineDesc = `Your resting heart rate is elevated (${hr} bpm), but your systolic blood pressure is in a borderline buffer zone (${sbp} mmHg). To prevent a hypotensive drop at home, you will not take home pre-treatment tablets.`;
+                morningTimelineDesc = "Do not take any home beta-blocker tablets this morning for the scan. Keep clear of caffeine and nicotine sources for 12 hours prior to arrival.";
+                clinicalTimelineDesc = "Upon arrival, the clinical scanning team will safely check your vitals. If your heart rate remains high and blood pressure stabilizes under clinical monitoring, highly controlled, immediate steps of short-acting IV Metoprolol fine-tuning can be tailored right on the scanner table.";
+            } 
+            else if (hr >= 61 && hr <= 70 && sbp >= 110) {
+                // Elevated mild rate - Standard 2.5mg Bisoprolol protocol 
+                medBadge = "Bisoprolol 2.5 mg PO Daily";
+                timingBadge = "3 to 5 Days Before Scan";
+                homeTimelineDesc = `Take <strong>Bisoprolol 2.5 mg orally once daily</strong> for the 3 to 5 days leading up to your scan appointment to smoothly lower your baseline heart rate.`;
+                morningTimelineDesc = `Take your final scheduled **Bisoprolol 2.5 mg tablet exactly 2 hours before your appointment time** with a small sip of water.`;
+                clinicalTimelineDesc = `The background multi-day course ensures your resting rate arrives close to target. If lingering procedural stress pushes your heart rate slightly above 60 bpm on the scan table, the team can safely utilize small 2.5 mg to 5 mg step-doses of IV Metoprolol to lock in perfect imaging conditions.`;
+            } 
+            else if (hr > 70 && sbp >= 110) {
+                // Moderately elevated baseline rate - Aggressive 5mg Bisoprolol protocol
+                medBadge = "Bisoprolol 5 mg PO Daily";
+                timingBadge = "3 to 5 Days Before Scan";
+                homeTimelineDesc = `Take <strong>Bisoprolol 5 mg orally once daily</strong> for the 3 to 5 days leading up to your scan appointment to safely shift your systemic rate into a controlled target range.`;
+                morningTimelineDesc = `Take your final scheduled **Bisoprolol 5 mg tablet exactly 2 hours before your appointment time** with a small sip of water.`;
+                clinicalTimelineDesc = `A higher starting rate is pre-optimized by your 5 mg daily regimen. On the scanner table, the medical staff will continuously assess you; if any supplementary minor rate control is needed, short-acting IV Metoprolol (up to a safe cumulative 15 mg maximum ceiling limit) can be added dynamically.`;
+            }
+
+            // Populate text targets dynamically into DOM elements
+            document.getElementById('display-timeframe').innerText = `Calculated Protocol Plan Summary — Scheduled Scan Date: ${selectedScanDate} (${daysRemaining > 0 ? daysRemaining + ' days away' : 'Scheduled Today'})`;
+            document.getElementById('res-medication').innerText = medBadge;
+            document.getElementById('res-timing').innerText = timingBadge;
+            document.getElementById('res-scanday').innerText = scandayBadge;
+            
+            document.getElementById('timeline-desc-home').innerHTML = homeTimelineDesc;
+            document.getElementById('timeline-desc-morning').innerHTML = morningTimelineDesc;
+            document.getElementById('timeline-desc-clinic').innerHTML = clinicalTimelineDesc;
+
+            // Transition UI views
+            document.getElementById('step-3').classList.add('hidden-step');
+            document.getElementById('step-results').classList.remove('hidden-step');
+        }
+    </script>
+</body>
+</html>
